@@ -46,32 +46,42 @@ const ITEM_FIELD_IDS: Record<string, string> = {
   '6.4': 'r29eed4361c9af39c69da99e3f70d64ff',
 }
 
+// Encode a choice value exactly as MS Forms expects: %22%5B%5C%22VALUE%5C%22%5D%22
+function encodeChoice(value: string): string {
+  return encodeURIComponent(JSON.stringify(JSON.stringify([value])))
+}
+
+// Encode a date value: %222026-08-07%22
+function encodeDate(value: string): string {
+  return encodeURIComponent(JSON.stringify(value))
+}
+
 function buildFormUrl(obs: Observation): string {
-  const params = new URLSearchParams()
+  const parts: string[] = []
 
-  // Date
-  params.set(FIELD_IDS.date, `"${obs.date}"`)
+  // Date (quoted string)
+  parts.push(`${FIELD_IDS.date}=${encodeDate(obs.date)}`)
 
-  // Shift (choice field)
-  params.set(FIELD_IDS.shift, `"[\\"${obs.shift}\\\"]"`)
+  // Shift (choice array)
+  parts.push(`${FIELD_IDS.shift}=${encodeChoice(obs.shift)}`)
 
-  // Observer (text)
-  params.set(FIELD_IDS.observer, obs.observerLogin)
+  // Observer (plain text, no encoding beyond URI)
+  parts.push(`${FIELD_IDS.observer}=${encodeURIComponent(obs.observerLogin)}`)
 
-  // Station (choice field)
-  params.set(FIELD_IDS.station, `"[\\"${obs.station}\\\"]"`)
+  // Station (choice array)
+  parts.push(`${FIELD_IDS.station}=${encodeChoice(obs.station)}`)
 
-  // AA Login (text)
-  params.set(FIELD_IDS.aaLogin, obs.aaLogin)
+  // AA Login (plain text)
+  parts.push(`${FIELD_IDS.aaLogin}=${encodeURIComponent(obs.aaLogin)}`)
 
-  // Checklist items (choice fields: PASS or FAIL)
+  // Checklist items (choice arrays: PASS or FAIL)
   Object.entries(ITEM_FIELD_IDS).forEach(([itemId, fieldId]) => {
     const passed = obs.responses[itemId]
     const value = passed ? 'PASS' : 'FAIL'
-    params.set(fieldId, `"[\\"${value}\\\"]"`)
+    parts.push(`${fieldId}=${encodeChoice(value)}`)
   })
 
-  return `${BASE_FORM_URL}&${params.toString()}`
+  return `${BASE_FORM_URL}&${parts.join('&')}`
 }
 
 function formatResult(obs: Observation): string {
