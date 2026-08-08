@@ -17,7 +17,7 @@ export default function HomeScreen({ onNavigate }: Props) {
         </div>
         <h1 className="text-xl font-bold text-[#1F3864] mb-2">UIS Tote Wrangler Observation</h1>
         <p className="text-sm text-[#666666] leading-relaxed px-4">
-          Standard work observation tool for OM/AM floor walks. 24 checkpoints across 6 sections.
+          Standard work observation tool for OM/AM floor walks. 31 checkpoints across 6 sections.
         </p>
       </div>
 

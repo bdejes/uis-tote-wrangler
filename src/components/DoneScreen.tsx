@@ -18,40 +18,47 @@ const FIELD_IDS = {
   aaLogin: 'r966968b5aef31da34b7d70261bb094cd',
 }
 
-// Checklist item IDs mapped to MS Forms field IDs (in order 1.1 through 6.4)
+// 31 checklist items mapped to MS Forms field IDs in exact form order
 const ITEM_FIELD_IDS: Record<string, string> = {
   '1.1': 'rbc79149b60abcd273089840e6639a5e0',
   '1.2': 'r3feab74915b10e566e9c5fb5416addff',
   '1.3': 'r5607b18a71ca08dcac95dc50561b0ba6',
   '1.4': 'rf44f0da2ba399c3cf7e56ba3f319d3c8',
-  '2.1': 'r0cc50ac98136fe87d6b5085ceee51379',
-  '2.2': 'raf10129dc26c35eebdf46e7785997d41',
-  '3.1': 'rb13654095cb9e1c35c3fcaa3c4b79b87',
-  '3.2': 'rfa449fe897eb9248ee32d564f6c496b8',
-  '3.3': 'rb9e6c83e7495d65e0d71c15b0f715201',
-  '3.4': 'rfe22bcd4c4421a495294a995563acd3e',
-  '3.5': 'r2a99d2cc41b646cd7ea0663305a004bf',
-  '4.1': 'r0003aa9a05c3434e51bc859ba49b1044',
-  '4.2': 'rf6b5a4a25b09b29c8d5dcbb5582de932',
-  '4.3': 'r25e9d0552d2b9e1bfd8d61e3efeb5f8c',
-  '5.1': 'rad4373022db60c1a47d710515ca57ba0',
-  '5.2': 'r327ea41f7368818c56495deb34933c46',
-  '5.3': 'r280f7ca8a043693e8ae1df7d8edb5dce',
-  '5.4': 'r75aadf9b0763aa2b7050cb1191e8c5f9',
-  '5.5': 'rd54c8c6b6387161bbf18578f28636cbc',
-  '5.6': 'rbe6658b5417e35419a12e7116eb609fd',
-  '6.1': 'rf3876e993deee65ccfdfd3d02215cb0e',
-  '6.2': 'r425b8ffa6c8cc9ed70b38fdd3cb9b578',
-  '6.3': 'r84833ee7abdaddc0166f49e53efa6425',
-  '6.4': 'r29eed4361c9af39c69da99e3f70d64ff',
+  '1.5': 'r0cc50ac98136fe87d6b5085ceee51379',
+  '1.6': 'raf10129dc26c35eebdf46e7785997d41',
+  '1.7': 'rb13654095cb9e1c35c3fcaa3c4b79b87',
+  '2.1': 'rfa449fe897eb9248ee32d564f6c496b8',
+  '2.2': 'rb9e6c83e7495d65e0d71c15b0f715201',
+  '2.3': 'rfe22bcd4c4421a495294a995563acd3e',
+  '2.4': 'r2a99d2cc41b646cd7ea0663305a004bf',
+  '3.1': 'r0003aa9a05c3434e51bc859ba49b1044',
+  '3.2': 'rf6b5a4a25b09b29c8d5dcbb5582de932',
+  '3.3': 'r25e9d0552d2b9e1bfd8d61e3efeb5f8c',
+  '3.4': 'rad4373022db60c1a47d710515ca57ba0',
+  '3.5': 'r327ea41f7368818c56495deb34933c46',
+  '3.6': 'r280f7ca8a043693e8ae1df7d8edb5dce',
+  '4.1': 'r75aadf9b0763aa2b7050cb1191e8c5f9',
+  '4.2': 'rd54c8c6b6387161bbf18578f28636cbc',
+  '4.3': 'rbe6658b5417e35419a12e7116eb609fd',
+  '4.4': 'rf3876e993deee65ccfdfd3d02215cb0e',
+  '5.1': 'r425b8ffa6c8cc9ed70b38fdd3cb9b578',
+  '5.2': 'r84833ee7abdaddc0166f49e53efa6425',
+  '5.3': 'r29eed4361c9af39c69da99e3f70d64ff',
+  '5.4': 'r2c6b39cc45847dfcc4f33799de334556',
+  '5.5': 'r15a025b51782ea02a85e47499ca9b9c8',
+  '5.6': 'r104b1eb489b760c66804234ba82d1cc9',
+  '6.1': 'r231ca7bc3e7d3b25332cd409744e2e1c',
+  '6.2': 'r9b497c7c568a8f8afa1db54bcf1f4b48',
+  '6.3': 'r5b2fea251370cee62c38c7a38ecbc931',
+  '6.4': 'rd1ceddabfd19c0b65e645eaa87bfa29e',
 }
 
-// Encode a choice value exactly as MS Forms expects: %22%5B%5C%22VALUE%5C%22%5D%22
+// Encode a choice value exactly as MS Forms expects
 function encodeChoice(value: string): string {
   return encodeURIComponent(JSON.stringify(JSON.stringify([value])))
 }
 
-// Encode a date value: %222026-08-07%22
+// Encode a date value
 function encodeDate(value: string): string {
   return encodeURIComponent(JSON.stringify(value))
 }
@@ -65,7 +72,7 @@ function buildFormUrl(obs: Observation): string {
   // Shift (choice array)
   parts.push(`${FIELD_IDS.shift}=${encodeChoice(obs.shift)}`)
 
-  // Observer (plain text, no encoding beyond URI)
+  // Observer (plain text)
   parts.push(`${FIELD_IDS.observer}=${encodeURIComponent(obs.observerLogin)}`)
 
   // Station (choice array)
