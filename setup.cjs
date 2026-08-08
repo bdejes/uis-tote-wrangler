@@ -1,0 +1,1 @@
+﻿const fs = require("fs"); const path = require("path"); const files = require("./files-data.cjs"); Object.entries(files).forEach(([f, content]) => { const fp = path.join(__dirname, f); fs.mkdirSync(path.dirname(fp), {recursive:true}); fs.writeFileSync(fp, content); console.log("wrote", f); });

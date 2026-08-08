@@ -7,7 +7,72 @@ interface Props {
   onNavigate: (screen: Screen) => void
 }
 
-const MS_FORMS_URL = 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=ShCAUi1HOEWczx4dDv6LGyPpTS_DwydCow6vISdH4f1UQUxTQTAzRFhERTBXTkVaRjJMOFFMQkpGTC4u'
+const BASE_FORM_URL = 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=ShCAUi1HOEWczx4dDv6LGyPpTS_DwydCow6vISdH4f1UQUxTQTAzRFhERTBXTkVaRjJMOFFMQkpGTC4u'
+
+// MS Forms field IDs mapped to our data
+const FIELD_IDS = {
+  date: 'r27278e56636e41fd86eb58db5ca5a832',
+  shift: 'r207b20dc911e4753b9f09e409bce7830',
+  observer: 'r7b7655b3fc424477a3b42eac042d0fef',
+  station: 'r3c005d4089a14928b8d8b4a300ff9975',
+  aaLogin: 'r966968b5aef31da34b7d70261bb094cd',
+}
+
+// Checklist item IDs mapped to MS Forms field IDs (in order 1.1 through 6.4)
+const ITEM_FIELD_IDS: Record<string, string> = {
+  '1.1': 'rbc79149b60abcd273089840e6639a5e0',
+  '1.2': 'r3feab74915b10e566e9c5fb5416addff',
+  '1.3': 'r5607b18a71ca08dcac95dc50561b0ba6',
+  '1.4': 'rf44f0da2ba399c3cf7e56ba3f319d3c8',
+  '2.1': 'r0cc50ac98136fe87d6b5085ceee51379',
+  '2.2': 'raf10129dc26c35eebdf46e7785997d41',
+  '3.1': 'rb13654095cb9e1c35c3fcaa3c4b79b87',
+  '3.2': 'rfa449fe897eb9248ee32d564f6c496b8',
+  '3.3': 'rb9e6c83e7495d65e0d71c15b0f715201',
+  '3.4': 'rfe22bcd4c4421a495294a995563acd3e',
+  '3.5': 'r2a99d2cc41b646cd7ea0663305a004bf',
+  '4.1': 'r0003aa9a05c3434e51bc859ba49b1044',
+  '4.2': 'rf6b5a4a25b09b29c8d5dcbb5582de932',
+  '4.3': 'r25e9d0552d2b9e1bfd8d61e3efeb5f8c',
+  '5.1': 'rad4373022db60c1a47d710515ca57ba0',
+  '5.2': 'r327ea41f7368818c56495deb34933c46',
+  '5.3': 'r280f7ca8a043693e8ae1df7d8edb5dce',
+  '5.4': 'r75aadf9b0763aa2b7050cb1191e8c5f9',
+  '5.5': 'rd54c8c6b6387161bbf18578f28636cbc',
+  '5.6': 'rbe6658b5417e35419a12e7116eb609fd',
+  '6.1': 'rf3876e993deee65ccfdfd3d02215cb0e',
+  '6.2': 'r425b8ffa6c8cc9ed70b38fdd3cb9b578',
+  '6.3': 'r84833ee7abdaddc0166f49e53efa6425',
+  '6.4': 'r29eed4361c9af39c69da99e3f70d64ff',
+}
+
+function buildFormUrl(obs: Observation): string {
+  const params = new URLSearchParams()
+
+  // Date
+  params.set(FIELD_IDS.date, `"${obs.date}"`)
+
+  // Shift (choice field)
+  params.set(FIELD_IDS.shift, `"[\\"${obs.shift}\\\"]"`)
+
+  // Observer (text)
+  params.set(FIELD_IDS.observer, obs.observerLogin)
+
+  // Station (choice field)
+  params.set(FIELD_IDS.station, `"[\\"${obs.station}\\\"]"`)
+
+  // AA Login (text)
+  params.set(FIELD_IDS.aaLogin, obs.aaLogin)
+
+  // Checklist items (choice fields: PASS or FAIL)
+  Object.entries(ITEM_FIELD_IDS).forEach(([itemId, fieldId]) => {
+    const passed = obs.responses[itemId]
+    const value = passed ? 'PASS' : 'FAIL'
+    params.set(fieldId, `"[\\"${value}\\\"]"`)
+  })
+
+  return `${BASE_FORM_URL}&${params.toString()}`
+}
 
 function formatResult(obs: Observation): string {
   const fails = Object.entries(obs.responses)
@@ -35,6 +100,7 @@ function formatResult(obs: Observation): string {
 export default function DoneScreen({ observation, onNavigate }: Props) {
   const [copied, setCopied] = useState(false)
   const resultText = formatResult(observation)
+  const formUrl = buildFormUrl(observation)
 
   const handleCopy = async () => {
     try {
@@ -77,12 +143,12 @@ export default function DoneScreen({ observation, onNavigate }: Props) {
       </button>
 
       <a
-        href={MS_FORMS_URL}
+        href={formUrl}
         target="_blank"
         rel="noopener noreferrer"
         className="block w-full py-[14px] px-4 mt-3 bg-[#E8A838] text-white font-bold rounded-[10px] text-[15px] active:opacity-80 text-center"
       >
-        Submit to Official Form
+        Submit to Official Form (Pre-filled)
       </a>
 
       <div className="flex gap-3 mt-3">
